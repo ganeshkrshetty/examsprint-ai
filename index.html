@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamSprint AI — AWS Study Kit & Mock Viva Examiner</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #020617;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+    .flex { display: flex !important; }
+
+    /* Navbar */
+    header {
+      border-bottom: 1px solid #1e293b;
+      background: rgba(15, 23, 42, 0.9);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .brand-badge {
+      background: #4f46e5;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .brand span.accent { color: #818cf8; }
+
+    /* Layout & Cards */
+    .container-sm { max-width: 440px; margin: 64px auto; padding: 0 16px; }
+    .container-lg { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    /* Typography */
+    h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+    h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .muted { color: #94a3b8; font-size: 13px; }
+    .small { font-size: 12px; }
+
+    /* Inputs & Buttons */
+    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
+    input[type="email"], input[type="password"], input[type="text"], textarea, select {
+      width: 100%;
+      background: #020617;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: #6366f1; }
+    input[type="file"] {
+      width: 100%;
+      background: #020617;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 10px 16px;
+      transition: background 0.15s;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #4f46e5; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #4338ca; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
+    .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .btn-secondary:hover:not(:disabled) { background: #334155; }
+    .btn-full { width: 100%; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* Tabs & Alerts */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      background: #020617;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      margin: 20px 0;
+    }
+    .tab-btn { flex: 1; background: transparent; color: #94a3b8; padding: 8px; font-size: 13px; }
+    .tab-btn.active { background: #4f46e5; color: #fff; }
+    .alert-err {
+      background: rgba(127, 29, 29, 0.5);
+      border: 1px solid #991b1b;
+      color: #fecaca;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+    .alert-ok {
+      background: rgba(6, 78, 59, 0.5);
+      border: 1px solid #065f46;
+      color: #a7f3d0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+
+    /* Grids */
+    .form-group { margin-bottom: 14px; }
+    .upload-grid { display: grid; grid-template-columns: 1.4fr 1.2fr 0.8fr auto; gap: 12px; margin-top: 16px; }
+    .decks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 16px; }
+    .schedule-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+    @media (max-width: 768px) { .upload-grid { grid-template-columns: 1fr; } }
+
+    .badge-ready { background: #064e3b; color: #6ee7b7; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-proc { background: #78350f; color: #fcd34d; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+
+    /* Workspace & Flashcards */
+    .ws-tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #1e293b; padding-bottom: 12px; margin: 20px 0; }
+    .flashcard {
+      max-width: 560px;
+      margin: 0 auto 16px;
+      min-height: 230px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .flashcard.flipped { background: #1e1b4b; border-color: #6366f1; }
+    .flashcard-body { font-size: 18px; font-weight: 500; text-align: center; margin: auto 0; }
+    .cheatsheet-box { white-space: pre-wrap; font-size: 14px; color: #e2e8f0; line-height: 1.7; }
+    .schedule-list { margin-top: 8px; padding-left: 18px; color: #cbd5e1; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <!-- CONFIG -->
+  <script>
+    const AWS_CONFIG = {
+      region: "ap-southeast-2",
+      apiUrl: "https://r4vij74r1j.execute-api.ap-southeast-2.amazonaws.com/prod",
+      userPoolId: "ap-southeast-2_W2paMim6B",
+      clientId: "15k2ficouuu2ddbvr4eqsd865"
+    };
+  </script>
+
+  <!-- TOP NAVBAR -->
+  <header>
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-badge">ES</span>
+        <span>ExamSprint <span class="accent">AI</span></span>
+      </div>
+      <div id="navUserArea" class="hidden" style="align-items:center; gap:12px;">
+        <span id="navUserEmail" class="muted small"></span>
+        <button type="button" onclick="logout()" class="btn-secondary btn-sm">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AUTH VIEW -->
+  <main id="authView" class="container-sm">
+    <div class="card">
+      <h1>Welcome to ExamSprint AI</h1>
+      <p class="muted">Turn lecture PDFs into flashcards, cheatsheets & live mock vivas.</p>
+
+      <div class="tab-bar">
+        <button type="button" id="tabLogin" onclick="switchAuthTab('login')" class="tab-btn active">Sign In</button>
+        <button type="button" id="tabSignup" onclick="switchAuthTab('signup')" class="tab-btn">Sign Up</button>
+      </div>
+
+      <div id="authMessage" class="hidden alert-err"></div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div class="form-group">
+          <label>Email</label>
+          <input id="authEmail" type="email" required placeholder="student@university.edu" />
+        </div>
+        <div class="form-group">
+          <label>Password (min 8 chars, upper, lower, number, symbol)</label>
+          <input id="authPassword" type="password" required placeholder="••••••••" />
+        </div>
+        <button id="authSubmitBtn" type="submit" class="btn-primary btn-full">Sign In</button>
+      </form>
+
+      <form id="verifyForm" onsubmit="handleVerifySubmit(event)" class="hidden">
+        <div class="alert-ok">We sent a 6-digit verification code to your email. Enter it below to activate your account.</div>
+        <div class="form-group">
+          <label>Verification Code</label>
+          <input id="verifyCode" type="text" required placeholder="123456" />
+        </div>
+        <button type="submit" class="btn-success btn-full">Verify & Continue</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- DASHBOARD VIEW -->
+  <main id="dashboardView" class="hidden container-lg">
+    <section class="card" style="margin-bottom: 28px;">
+      <h2>Create New Study Kit</h2>
+      <p class="muted">Upload a lecture PDF, PNG, or JPG. Textract + Gemini will extract concepts and build your study kit.</p>
+      <div class="upload-grid">
+        <input id="deckTitle" type="text" placeholder="Subject / Deck Title (e.g., Operating Systems)" />
+        <input id="noteFile" type="file" accept=".pdf,.png,.jpg,.jpeg" />
+        <select id="sprintDays" title="Revision Sprint Days">
+          <option value="2">2-Day Plan</option>
+          <option value="4" selected>4-Day Plan</option>
+          <option value="7">7-Day Plan</option>
+          <option value="14">14-Day Plan</option>
+          <option value="30">30-Day Plan</option>
+        </select>
+        <button type="button" id="uploadBtn" onclick="uploadNotes()" class="btn-primary">Upload & Generate Kit</button>
+      </div>
+      <p id="uploadStatus" class="hidden small" style="margin-top: 12px; color: #a5b4fc;"></p>
+    </section>
+
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>Your Study Decks</h2>
+      <button type="button" onclick="loadDecks()" class="btn-secondary btn-sm">Refresh Status</button>
+    </div>
+    <div id="decksGrid" class="decks-grid"></div>
+  </main>
+
+  <!-- STUDY WORKSPACE VIEW -->
+  <main id="workspaceView" class="hidden container-lg">
+    <button type="button" onclick="showDashboard()" class="btn-secondary btn-sm" style="margin-bottom: 16px;">← Back to All Decks</button>
+    <h1 id="wsTitle"></h1>
+    <div id="wsSummary" class="card muted" style="margin-top: 10px;"></div>
+
+    <div class="ws-tabs">
+      <button type="button" onclick="switchWsTab('flashcards')" id="wsTabFlashcards" class="btn-primary btn-sm">Flashcards</button>
+      <button type="button" onclick="switchWsTab('cheatsheet')" id="wsTabCheatsheet" class="btn-secondary btn-sm">Cheatsheet</button>
+      <button type="button" onclick="switchWsTab('schedule')" id="wsTabSchedule" class="btn-secondary btn-sm">Sprint Plan</button>
+      <button type="button" onclick="switchWsTab('viva')" id="wsTabViva" class="btn-success btn-sm">AI Mock Viva</button>
+    </div>
+
+    <div id="panelFlashcards">
+      <div id="flashcardBox" class="flashcard" onclick="flipCard()">
+        <span id="cardCounter" class="small" style="color:#818cf8; font-weight:700;">Card 1 of 1</span>
+        <div id="cardText" class="flashcard-body"></div>
+        <span class="muted small" style="text-align:center;">Click card to flip</span>
+      </div>
+      <div style="display:flex; justify-content:center; gap:12px;">
+        <button type="button" onclick="prevCard()" class="btn-secondary">Previous</button>
+        <button type="button" onclick="nextCard()" class="btn-primary">Next Card</button>
+      </div>
+    </div>
+
+    <div id="panelCheatsheet" class="hidden card cheatsheet-box"></div>
+    <div id="panelSchedule" class="hidden schedule-grid"></div>
+
+    <div id="panelViva" class="hidden">
+      <div class="card" style="margin-bottom: 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+          <span class="small" style="color:#34d399; font-weight:700;">EXAMINER QUESTION</span>
+          <button type="button" onclick="startViva()" class="btn-success btn-sm">Start / New Question</button>
+        </div>
+        <p id="vivaQuestion" style="font-size: 16px; font-weight: 500;">Click "Start / New Question" to begin your oral exam.</p>
+      </div>
+
+      <div id="vivaAnswerBox" class="hidden" style="margin-bottom: 16px;">
+        <textarea id="vivaAnswerInput" rows="4" placeholder="Type your viva explanation clearly..." style="margin-bottom: 10px;"></textarea>
+        <button type="button" id="vivaSubmitBtn" onclick="submitVivaAnswer()" class="btn-primary">Submit Answer for Grading</button>
+      </div>
+
+      <div id="vivaFeedbackBox" class="hidden card" style="border-color: #6366f1;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
+          <strong>Examiner Rubric Evaluation</strong>
+          <span id="vivaScore" class="badge-ready"></span>
+        </div>
+        <p class="small" style="color:#6ee7b7; margin-bottom: 6px;"><strong>Strengths:</strong> <span id="fbStrengths"></span></p>
+        <p class="small" style="color:#fcd34d; margin-bottom: 6px;"><strong>Missing Concepts:</strong> <span id="fbMissing"></span></p>
+        <p class="small" style="color:#cbd5e1;"><strong>Model Answer:</strong> <span id="fbIdeal"></span></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let authMode = "login";
+    let pendingEmail = "";
+    let jwtToken = "";
+    let currentDeckId = "";
+    let currentStudy = null;
+    let cardIndex = 0;
+    let cardFlipped = false;
+    let currentVivaQuestion = "";
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("authMessage").classList.add("hidden");
+      document.getElementById("verifyForm").classList.add("hidden");
+      document.getElementById("authForm").classList.remove("hidden");
+      document.getElementById("tabLogin").className = mode === "login" ? "tab-btn active" : "tab-btn";
+      document.getElementById("tabSignup").className = mode === "signup" ? "tab-btn active" : "tab-btn";
+      document.getElementById("authSubmitBtn").innerText = mode === "login" ? "Sign In" : "Create Account";
+    }
+
+    function showAuthError(msg, isSuccess = false) {
+      const el = document.getElementById("authMessage");
+      el.innerText = msg;
+      el.className = isSuccess ? "alert-ok" : "alert-err";
+      el.classList.remove("hidden");
+    }
+
+    async function cognitoCall(target, payload) {
+      const res = await fetch(`https://cognito-idp.${AWS_CONFIG.region}.amazonaws.com/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-amz-json-1.1",
+          "X-Amz-Target": `AWSCognitoIdentityProviderService.${target}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || data.__type || "Cognito request failed");
+      return data;
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const btn = document.getElementById("authSubmitBtn");
+      document.getElementById("authMessage").classList.add("hidden");
+      btn.disabled = true;
+
+      try {
+        if (authMode === "signup") {
+          btn.innerText = "Creating account...";
+          await cognitoCall("SignUp", {
+            ClientId: AWS_CONFIG.clientId,
+            Username: email,
+            Password: password,
+            UserAttributes: [{ Name: "email", Value: email }]
+          });
+          pendingEmail = email;
+          document.getElementById("authForm").classList.add("hidden");
+          document.getElementById("verifyForm").classList.remove("hidden");
+        } else {
+          btn.innerText = "Signing in...";
+          const res = await cognitoCall("InitiateAuth", {
+            AuthFlow: "USER_PASSWORD_AUTH",
+            ClientId: AWS_CONFIG.clientId,
+            AuthParameters: { USERNAME: email, PASSWORD: password }
+          });
+          jwtToken = res.AuthenticationResult.IdToken;
+          enterApp(email);
+        }
+      } catch (err) {
+        showAuthError(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = authMode === "login" ? "Sign In" : "Create Account";
+      }
+    }
+
+    async function handleVerifySubmit(e) {
+      e.preventDefault();
+      const code = document.getElementById("verifyCode").value.trim();
+      try {
+        await cognitoCall("ConfirmSignUp", {
+          ClientId: AWS_CONFIG.clientId,
+          Username: pendingEmail,
+          ConfirmationCode: code
+        });
+        switchAuthTab("login");
+        showAuthError("Account verified! Please sign in now.", true);
+      } catch (err) {
+        showAuthError(err.message);
+      }
+    }
+
+    function enterApp(email) {
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("navUserArea").classList.remove("hidden");
+      document.getElementById("navUserArea").classList.add("flex");
+      document.getElementById("navUserEmail").innerText = email;
+      showDashboard();
+    }
+
+    function logout() {
+      jwtToken = "";
+      location.reload();
+    }
+
+    async function apiFetch(path, options = {}) {
+      const res = await fetch(`${AWS_CONFIG.apiUrl}${path}`, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": jwtToken,
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    function showDashboard() {
+      document.getElementById("workspaceView").classList.add("hidden");
+      document.getElementById("dashboardView").classList.remove("hidden");
+      loadDecks();
+    }
+
+    async function loadDecks() {
+      const grid = document.getElementById("decksGrid");
+      grid.innerHTML = `<p class="muted small">Loading your decks...</p>`;
+      try {
+        const data = await apiFetch("/decks");
+        if (!data.decks || data.decks.length === 0) {
+          grid.innerHTML = `<p class="muted small">No study decks yet. Upload your first PDF or image above!</p>`;
+          return;
+        }
+        grid.innerHTML = data.decks.map(d => {
+          const deckId = d.SK.replace("DECK#", "");
+          const isReady = d.status === "READY";
+          return `
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <span class="${isReady ? "badge-ready" : "badge-proc"}">${d.status}</span>
+                <h3 style="margin-top:10px;">${d.title || "Untitled Deck"}</h3>
+                <p class="muted small">${d.created_at ? new Date(d.created_at).toLocaleString() : ""}</p>
+              </div>
+              <button type="button" ${isReady ? `onclick="openDeck('${deckId}')"` : "disabled"}
+                class="${isReady ? "btn-primary" : "btn-secondary"} btn-full" style="margin-top:16px;">
+                ${isReady ? "Open Study Kit & Viva" : "Processing with Textract + Gemini..."}
+              </button>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        grid.innerHTML = `<p style="color:#fca5a5; font-size:13px;">Error loading decks: ${err.message}</p>`;
+      }
+    }
+
+    async function uploadNotes() {
+      const title = document.getElementById("deckTitle").value.trim() || "Study Deck";
+      const days = parseInt(document.getElementById("sprintDays").value, 10) || 4;
+      const fileInput = document.getElementById("noteFile");
+      const file = fileInput.files[0];
+      const statusEl = document.getElementById("uploadStatus");
+      if (!file) return alert("Please select a PDF, PNG, or JPG file first.");
+
+      try {
+        statusEl.classList.remove("hidden");
+        statusEl.innerText = "1/3 Requesting secure S3 upload URL...";
+        const presign = await apiFetch("/decks/presign", {
+          method: "POST",
+          body: JSON.stringify({
+            fileName: file.name,
+            contentType: file.type || "application/pdf",
+            title,
+            days
+          })
+        });
+
+        statusEl.innerText = "2/3 Uploading notes directly to S3...";
+        const s3Res = await fetch(presign.uploadUrl, {
+          method: "PUT",
+          headers: { "Content-Type": file.type || "application/pdf" },
+          body: file
+        });
+        if (!s3Res.ok) throw new Error("S3 upload failed");
+
+        statusEl.innerText = `3/3 Uploaded! Textract + Gemini are building your ${days}-day study kit (auto-refreshing every 5s)...`;
+        fileInput.value = "";
+        document.getElementById("deckTitle").value = "";
+        loadDecks();
+
+        const poll = setInterval(async () => {
+          const data = await apiFetch("/decks");
+          const created = (data.decks || []).find(d => d.SK === `DECK#${presign.deckId}`);
+          if (created && created.status === "READY") {
+            clearInterval(poll);
+            statusEl.innerText = "Study kit ready!";
+            loadDecks();
+          }
+        }, 5000);
+      } catch (err) {
+        statusEl.innerText = `Upload error: ${err.message}`;
+      }
+    }
+
+    async function openDeck(deckId) {
+      currentDeckId = deckId;
+      document.getElementById("dashboardView").classList.add("hidden");
+      document.getElementById("workspaceView").classList.remove("hidden");
+      document.getElementById("wsTitle").innerText = "Loading study kit...";
+      document.getElementById("wsSummary").innerText = "";
+
+      try {
+        const data = await apiFetch(`/decks/${deckId}`);
+        const deck = data.deck || data;
+        currentStudy = data.study || deck.study || deck.study_kit || deck.studyKit || deck;
+
+        document.getElementById("wsTitle").innerText =
+          deck.title || currentStudy.title || "Study Kit";
+
+        document.getElementById("wsSummary").innerText =
+          currentStudy.raw_summary || currentStudy.summary || "Summary not available.";
+
+        // Flashcards
+        cardIndex = 0;
+        cardFlipped = false;
+        renderFlashcard();
+
+        // Cheatsheet
+        const cs = currentStudy.cheatsheet_md || currentStudy.cheatsheet || "";
+        document.getElementById("panelCheatsheet").innerText =
+          typeof cs === "string" ? cs : JSON.stringify(cs, null, 2);
+
+        // Dynamic Revision Schedule / Sprint Plan
+        const schedule =
+          currentStudy.revision_plan ||
+          currentStudy.revision_schedule ||
+          currentStudy.schedule ||
+          currentStudy.planner ||
+          currentStudy.sprintPlan ||
+          currentStudy.revisionPlan ||
+          [];
+
+        document.getElementById("wsTabSchedule").innerText =
+          schedule.length ? `${schedule.length}-Day Sprint Plan` : "Sprint Plan";
+
+        document.getElementById("panelSchedule").innerHTML = schedule.length
+          ? schedule.map((day, idx) => {
+              const label = day.day ? `Day ${day.day}` : `Day ${idx + 1}`;
+              const focus = day.focus || day.title || "";
+              const tasks = Array.isArray(day.tasks) ? day.tasks : (day.topics || []);
+              return `
+                <div class="card">
+                  <span class="badge-ready">${label}</span>
+                  <h3 style="margin-top:8px;">${focus}</h3>
+                  ${tasks.length ? `<ul class="schedule-list">${tasks.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}
+                </div>
+              `;
+            }).join("")
+          : `<div class="card muted small">No revision plan generated for this deck.</div>`;
+
+        switchWsTab("flashcards");
+      } catch (err) {
+        document.getElementById("wsTitle").innerText = "Error loading deck";
+        document.getElementById("wsSummary").innerText = err.message;
+      }
+    }
+
+
+    function switchWsTab(tab) {
+      ["flashcards", "cheatsheet", "schedule", "viva"].forEach(t => {
+        const panel = document.getElementById(`panel${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const btn = document.getElementById(`wsTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        panel.classList.toggle("hidden", t !== tab);
+        if (t === "viva") {
+          btn.className = t === tab ? "btn-success btn-sm" : "btn-secondary btn-sm";
+        } else {
+          btn.className = t === tab ? "btn-primary btn-sm" : "btn-secondary btn-sm";
+        }
+      });
+    }
+
+    function renderFlashcard() {
+      const cards = (currentStudy && currentStudy.flashcards) || [];
+      const box = document.getElementById("flashcardBox");
+      if (!cards.length) {
+        document.getElementById("cardCounter").innerText = "No flashcards";
+        document.getElementById("cardText").innerText = "No flashcards available for this deck.";
+        return;
+      }
+      const c = cards[cardIndex];
+      box.classList.toggle("flipped", cardFlipped);
+      document.getElementById("cardCounter").innerText = `Card ${cardIndex + 1} of ${cards.length} (${cardFlipped ? "Answer" : "Question"})`;
+      document.getElementById("cardText").innerText = cardFlipped ? (c.answer || c.back || "") : (c.question || c.front || "");
+    }
+
+    function flipCard() { cardFlipped = !cardFlipped; renderFlashcard(); }
+    function nextCard() {
+      const cards = (currentStudy && currentStudy.flashcards) || [];
+      if (!cards.length) return;
+      cardIndex = (cardIndex + 1) % cards.length;
+      cardFlipped = false;
+      renderFlashcard();
+    }
+    function prevCard() {
+      const cards = (currentStudy && currentStudy.flashcards) || [];
+      if (!cards.length) return;
+      cardIndex = (cardIndex - 1 + cards.length) % cards.length;
+      cardFlipped = false;
+      renderFlashcard();
+    }
+
+    async function startViva() {
+      document.getElementById("vivaQuestion").innerText = "Generating viva question...";
+      document.getElementById("vivaFeedbackBox").classList.add("hidden");
+      document.getElementById("vivaAnswerBox").classList.remove("hidden");
+      document.getElementById("vivaAnswerInput").value = "";
+      try {
+        const res = await apiFetch(`/decks/${currentDeckId}/viva`, {
+          method: "POST",
+          body: JSON.stringify({ action: "question" })
+        });
+        currentVivaQuestion = res.question || "Explain the core concept from your notes.";
+        document.getElementById("vivaQuestion").innerText = currentVivaQuestion;
+      } catch (err) {
+        document.getElementById("vivaQuestion").innerText = `Error: ${err.message}`;
+      }
+    }
+
+    async function submitVivaAnswer() {
+      const answer = document.getElementById("vivaAnswerInput").value.trim();
+      if (!answer) return alert("Please type an answer first.");
+      const btn = document.getElementById("vivaSubmitBtn");
+      btn.disabled = true;
+      btn.innerText = "Grading...";
+      try {
+        const res = await apiFetch(`/decks/${currentDeckId}/viva`, {
+          method: "POST",
+          body: JSON.stringify({ action: "grade", question: currentVivaQuestion, answer })
+        });
+        document.getElementById("vivaFeedbackBox").classList.remove("hidden");
+        document.getElementById("vivaScore").innerText = res.score !== undefined ? `${res.score}/10` : "Graded";
+        document.getElementById("fbStrengths").innerText = res.strengths || "";
+        document.getElementById("fbMissing").innerText = res.missing || "";
+        document.getElementById("fbIdeal").innerText = res.idealAnswer || res.modelAnswer || "";
+      } catch (err) {
+        alert(`Grading error: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Submit Answer for Grading";
+      }
+    }
+  </script>
+</body>
+</html>
